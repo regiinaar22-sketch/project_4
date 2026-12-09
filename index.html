@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Les Privat Mandiri - Ruang Belajar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { yellow: '#FBBF24', yellowLight: '#FEF3C7', pink: '#EC4899', pinkLight: '#FCE7F3', dark: '#1F2937', gray: '#6B7280' }
+          },
+          fontFamily: { sans: ['Poppins', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .page-section { display: none; animation: fade-in 0.3s ease-out; }
+    .page-section.active { display: block; }
+    @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    #pdfCanvasContainer canvas { width: 100% !important; height: auto !important; display: block; margin: 0 auto; border-radius: 8px; }
+    #pdfCanvasContainer::-webkit-scrollbar { width: 4px; }
+    #pdfCanvasContainer::-webkit-scrollbar-thumb { background: #EC4899; border-radius: 4px; }
+    @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(236,72,153,0.4); } 70% { box-shadow: 0 0 0 10px rgba(236,72,153,0); } 100% { box-shadow: 0 0 0 0 rgba(236,72,153,0); } }
+    .live-dot { animation: pulse-ring 1.5s infinite; }
+  </style>
+</head>
+<body class="bg-brand-yellowLight text-brand-dark min-h-screen">
+
+  <!-- ================= HALAMAN LOGIN ================= -->
+  <div id="loginPage" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+    <div class="absolute top-[-10%] left-[-10%] w-72 h-72 bg-brand-pinkLight rounded-full mix-blend-multiply filter blur-3xl opacity-70"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-72 h-72 bg-brand-yellowLight rounded-full mix-blend-multiply filter blur-3xl opacity-70"></div>
+    <div class="bg-white/80 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-2xl w-full max-w-sm border border-white relative z-10">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 bg-gradient-to-br from-brand-pink to-brand-yellow text-white rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-lg transform rotate-3">🎓</div>
+        <h1 class="text-xl font-bold text-brand-dark tracking-tight">Les Privat Mandiri</h1>
+        <p class="text-brand-gray text-xs mt-1">Ayo belajar lebih giat untuk masa depan!</p>
+      </div>
+      <div id="loginErr" class="hidden bg-red-50 text-red-500 text-xs px-3 py-2 rounded-lg mb-3 text-center border border-red-200">Username atau password salah!</div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[10px] font-bold text-brand-dark mb-1 uppercase tracking-wider">Masuk Sebagai</label>
+          <select id="loginRole" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-brand-dark focus:outline-none focus:border-brand-pink focus:ring-2 focus:ring-brand-pinkLight transition font-medium shadow-sm">
+            <option value="pelajar">Pelajar</option>
+            <option value="owner">Owner / Pengajar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-brand-dark mb-1 uppercase tracking-wider">Username</label>
+          <input type="text" id="username" placeholder="Masukkan username" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-brand-dark focus:outline-none focus:border-brand-pink focus:ring-2 focus:ring-brand-pinkLight transition shadow-sm">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-brand-dark mb-1 uppercase tracking-wider">Password</label>
+          <div class="relative">
+            <input type="password" id="password" placeholder="••••••••" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 pr-10 text-sm text-brand-dark focus:outline-none focus:border-brand-pink focus:ring-2 focus:ring-brand-pinkLight transition shadow-sm">
+            <button type="button" onclick="togglePassword()" class="absolute right-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-brand-pink transition focus:outline-none p-1">
+              <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
+            </button>
+          </div>
+        </div>
+        <button onclick="doLogin()" class="w-full bg-brand-pink hover:bg-pink-600 text-white font-bold py-3 rounded-xl transition duration-200 shadow-lg hover:shadow-xl mt-3 text-sm">Masuk ke Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP ================= -->
+  <div id="appPage" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-30 border-b-2 border-brand-yellow">
+      <div class="px-4 py-3 flex justify-between items-center">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('dashboard')">
+          <div class="text-2xl">🎓</div>
+          <div>
+            <h1 class="text-base font-extrabold text-brand-dark leading-none">Les Privat <span class="text-brand-pink">Mandiri</span></h1>
+            <p class="text-[9px] text-brand-gray mt-0.5 font-medium">Ruang Belajar Digital</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex flex-col items-end">
+            <span class="text-xs font-bold text-brand-dark" id="navUserName">Pelajar</span>
+            <span class="text-[9px] text-brand-pink font-semibold uppercase tracking-wider" id="navUserRole">Siswa</span>
+          </div>
+          <button onclick="doLogout()" class="bg-red-50 hover:bg-red-100 text-red-500 font-semibold text-[10px] px-2.5 py-1.5 rounded-lg transition">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="mobileNav" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around py-2 safe-area-bottom z-40 shadow-[0_-5px_15px_rgba(0,0,0,0.05)]">
+      <button onclick="navigateTo('dashboard')" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-brand-pink py-1 px-3">
+        <span class="text-lg">🏠</span><span class="text-[9px] font-semibold">Beranda</span>
+      </button>
+      <button onclick="navigateTo('jadwal')" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-brand-gray py-1 px-3">
+        <span class="text-lg">📅</span><span class="text-[9px] font-semibold">Jadwal</span>
+      </button>
+      <button onclick="navigateTo('kuisList')" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-brand-gray py-1 px-3">
+        <span class="text-lg">📝</span><span class="text-[9px] font-semibold">Latihan</span>
+      </button>
+      <button onclick="navigateTo('profil')" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-brand-gray py-1 px-3">
+        <span class="text-lg">👤</span><span class="text-[9px] font-semibold">Profil</span>
+      </button>
+    </div>
+
+    <main class="flex-1 w-full px-3 py-4 pb-20">
+      
+      <!-- ================= DASHBOARD ================= -->
+      <section id="view-dashboard" class="page-section active">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gradient-to-br from-brand-pinkLight to-brand-yellowLight text-brand-pink rounded-full flex items-center justify-center text-2xl shadow-inner border-2 border-white flex-shrink-0">
+              👋
+            </div>
+            <div>
+              <p class="text-[10px] text-brand-gray font-semibold uppercase tracking-wider">Selamat Datang,</p>
+              <h2 class="text-lg font-extrabold text-brand-dark leading-tight" id="sapaanUser">Pelajar!</h2>
+              <p class="text-[9px] text-brand-gray mt-0.5" id="liveDate">-</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xl font-extrabold text-brand-dark tabular-nums leading-none" id="liveClock">--:--:--</p>
+            <p class="text-[9px] font-bold text-brand-pink mt-0.5" id="liveStatus">Memuat...</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl flex-shrink-0">📚</div>
+            <div>
+              <p class="text-[9px] text-brand-gray font-semibold uppercase tracking-wider">Total Mapel</p>
+              <p class="text-xl font-extrabold text-brand-dark" id="statTotalMapel">3</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-center gap-3">
+            <div class="w-10 h-10 bg-green-50 text-green-600 rounded-xl flex items-center justify-center text-xl flex-shrink-0">✅</div>
+            <div>
+              <p class="text-[9px] text-brand-gray font-semibold uppercase tracking-wider">Latihan Selesai</p>
+              <p class="text-xl font-extrabold text-brand-dark" id="statLatihanSelesai">0</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <div class="w-1 h-5 bg-brand-yellow rounded-full"></div>
+              <h3 class="text-sm font-bold text-brand-dark">Absensi Kehadiran</h3>
+            </div>
+            <span class="text-[10px] font-bold text-brand-pink bg-brand-pinkLight/50 px-2 py-1 rounded-lg" id="persenKehadiran">0%</span>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-2.5 mb-2">
+            <div class="bg-green-500 h-2.5 rounded-full transition-all duration-500" id="barKehadiran" style="width: 0%"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-brand-gray font-medium">
+            <span>Hadir: <span class="font-bold text-green-600" id="statHadir">0</span></span>
+            <span>Izin: <span class="font-bold text-yellow-600" id="statIzin">0</span></span>
+            <span>Alpha: <span class="font-bold text-red-600" id="statAlpha">0</span></span>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-brand-yellow to-brand-pink rounded-2xl p-4 text-white mb-6 shadow-xl relative overflow-hidden">
+          <div class="relative z-10">
+            <span class="bg-white/30 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-[9px] font-bold mb-2 inline-block tracking-wide border border-white/50">📢 INFO PENTING</span>
+            <h2 class="text-sm font-extrabold mb-1 leading-tight drop-shadow-md" id="judulPengumuman">Les Rutin Berjalan Normal</h2>
+            <p class="text-white/90 text-[10px] font-medium leading-relaxed" id="isiPengumuman">Jangan lupa bawa buku catatan dan alat tulis. Selamat belajar!</p>
+          </div>
+          <div class="absolute right-0 bottom-0 opacity-20 text-[70px] transform translate-y-4 translate-x-4 pointer-events-none">📅</div>
+        </div>
+
+        <div class="mb-6">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-1 h-5 bg-brand-pink rounded-full"></div>
+            <h3 class="text-base font-bold text-brand-dark">Jadwal Les Mingguan</h3>
+          </div>
+          <div class="grid grid-cols-1 gap-3" id="jadwalGridDashboard"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-1 h-5 bg-brand-yellow rounded-full"></div>
+            <h3 class="text-base font-bold text-brand-dark">Status Hari Ini</h3>
+          </div>
+          <div id="statusHariIni" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100"></div>
+        </div>
+      </section>
+
+      <!-- JADWAL -->
+      <section id="view-jadwal" class="page-section">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-1 h-5 bg-brand-pink rounded-full"></div>
+          <h2 class="text-lg font-bold text-brand-dark">Jadwal Les</h2>
+        </div>
+
+        <div class="bg-gradient-to-br from-brand-pink to-brand-yellow rounded-2xl p-4 mb-4 text-white shadow-lg text-center">
+          <p class="text-[10px] font-bold uppercase tracking-wider opacity-90">Jam Sekarang</p>
+          <p class="text-3xl font-extrabold tabular-nums leading-tight" id="liveClock2">--:--:--</p>
+          <p class="text-[10px] font-medium opacity-90" id="liveDate2">-</p>
+        </div>
+
+        <div class="space-y-3" id="jadwalGridFull"></div>
+
+        <div class="mt-4 bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <h4 class="text-xs font-bold text-brand-dark mb-2">📌 Info Penting</h4>
+          <ul class="text-[10px] text-brand-gray space-y-1.5 leading-relaxed">
+            <li>• Les dilaksanakan setiap <b>Senin, Rabu, dan Jumat</b>.</li>
+            <li>• Harap hadir 5 menit sebelum jadwal dimulai.</li>
+            <li>• Membawa buku catatan & alat tulis masing-masing.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- DETAIL KELAS -->
+      <section id="view-detail" class="page-section">
+        <button onclick="navigateTo('dashboard')" class="flex items-center gap-1 text-xs font-semibold text-brand-gray hover:text-brand-pink mb-3 transition">← Kembali ke Dashboard</button>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-sm flex-shrink-0" id="detailIcon">📊</div>
+            <div class="flex-1 min-w-0">
+              <h2 class="text-lg font-bold text-brand-dark truncate" id="detailTitle">Nama Kelas</h2>
+              <p class="text-[10px] text-brand-gray truncate" id="detailDesc">Deskripsi Kelas</p>
+            </div>
+            <div class="bg-brand-yellowLight px-3 py-1.5 rounded-lg text-center border border-brand-yellow flex-shrink-0">
+              <p class="text-[8px] font-bold text-brand-gray uppercase tracking-wider">Progress</p>
+              <p class="text-base font-extrabold text-brand-dark"><span id="detailProgress">0</span>%</p>
+            </div>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-2 mt-3">
+            <div class="bg-brand-pink h-2 rounded-full transition-all duration-500" id="detailProgressBar" style="width: 0%"></div>
+          </div>
+        </div>
+        <h3 class="text-sm font-bold text-brand-dark mb-3">Daftar Materi PDF</h3>
+        <div class="space-y-2.5" id="detailFileList"></div>
+      </section>
+
+      <!-- PDF VIEWER -->
+      <section id="view-pdfViewer" class="page-section">
+        <div class="flex items-center justify-between mb-3">
+          <button onclick="navigateTo('detail')" class="flex items-center gap-1 text-xs font-semibold text-brand-gray hover:text-brand-pink transition">← Kembali</button>
+          <span class="text-[10px] font-bold text-brand-pink" id="pdfPageInfo">Halaman 1 / 1</span>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div class="bg-gray-50 px-3 py-2 border-b border-gray-100 flex items-center justify-between">
+            <span class="text-xs font-bold text-brand-dark truncate max-w-[180px]" id="pdfFileName">Materi.pdf</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="pdfPrevPage()" id="pdfPrevBtn" class="w-7 h-7 rounded-lg bg-gray-200 flex items-center justify-center text-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold">‹</button>
+              <button onclick="pdfNextPage()" id="pdfNextBtn" class="w-7 h-7 rounded-lg bg-gray-200 flex items-center justify-center text-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold">›</button>
+            </div>
+          </div>
+          <div id="pdfCanvasContainer" class="overflow-y-auto max-h-[65vh] bg-gray-100 p-2">
+            <div id="pdfLoading" class="flex flex-col items-center justify-center py-16">
+              <div class="w-10 h-10 border-4 border-brand-pinkLight border-t-brand-pink rounded-full animate-spin mb-3"></div>
+              <p class="text-xs text-brand-gray font-semibold">Memuat PDF...</p>
+            </div>
+            <canvas id="pdfCanvas" class="hidden"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- KUIS LIST -->
+      <section id="view-kuisList" class="page-section">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-1 h-5 bg-brand-pink rounded-full"></div>
+          <h2 class="text-lg font-bold text-brand-dark">Pilih Latihan Soal</h2>
+        </div>
+        <div class="grid grid-cols-1 gap-3" id="kuisMenuGrid"></div>
+      </section>
+
+      <!-- KERJAKAN SOAL -->
+      <section id="view-kuisKerja" class="page-section">
+        <div class="w-full">
+          <div class="flex justify-between items-center mb-4 bg-white p-3 rounded-xl shadow-sm border border-gray-100">
+            <div class="min-w-0 flex-1">
+              <h2 class="text-sm font-bold text-brand-dark truncate" id="quizTitle">Latihan Soal</h2>
+              <p class="text-[10px] text-brand-gray">Soal <span id="currentQNum">1</span> dari <span id="totalQNum">15</span></p>
+            </div>
+            <button onclick="if(confirm('Yakin ingin keluar? Jawabanmu akan hilang.')) navigateTo('kuisList')" class="text-red-500 text-[10px] font-bold bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition flex-shrink-0 ml-2">Keluar</button>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-1.5 mb-4">
+            <div class="bg-brand-pink h-1.5 rounded-full transition-all duration-300" id="quizProgressBar" style="width: 2%"></div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-4">
+            <p class="text-sm font-semibold text-brand-dark mb-4 leading-relaxed" id="questionText">Teks soal...</p>
+            <div class="space-y-2" id="optionsContainer"></div>
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <button onclick="prevQuestion()" id="btnPrev" class="bg-gray-200 text-gray-600 font-bold py-2.5 px-4 rounded-xl hover:bg-gray-300 transition disabled:opacity-50 text-xs flex-1">← Sebelumnya</button>
+            <button onclick="nextQuestion()" id="btnNext" class="bg-brand-pink text-white font-bold py-2.5 px-4 rounded-xl shadow-md hover:bg-pink-600 transition text-xs flex-1">Selanjutnya →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- HASIL KUIS -->
+      <section id="view-hasilKuis" class="page-section">
+        <div class="w-full">
+          <div class="bg-white rounded-2xl p-5 shadow-lg border border-gray-100 text-center mb-4 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-brand-yellow to-brand-pink"></div>
+            <h2 class="text-lg font-bold text-brand-dark mb-1">Hasil Latihan Soal</h2>
+            <p class="text-[10px] text-brand-gray mb-4" id="hasilMapel">Matematika</p>
+            <div class="flex justify-center items-center gap-5 mb-5">
+              <div class="text-center">
+                <div class="w-20 h-20 rounded-full border-4 border-brand-pink flex items-center justify-center mx-auto mb-1.5 bg-brand-pinkLight">
+                  <span class="text-3xl font-extrabold text-brand-pink" id="hasilSkor">0</span>
+                </div>
+                <p class="text-[10px] font-bold text-brand-dark">Skor Akhir</p>
+              </div>
+              <div class="space-y-1.5 text-left">
+                <p class="text-[10px] font-semibold text-green-600 bg-green-50 px-3 py-1 rounded-lg">Benar: <span id="hasilBenar">0</span></p>
+                <p class="text-[10px] font-semibold text-red-600 bg-red-50 px-3 py-1 rounded-lg">Salah: <span id="hasilSalah">0</span></p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="navigateTo('kuisList')" class="flex-1 bg-gray-100 text-brand-dark font-bold py-2.5 rounded-xl hover:bg-gray-200 transition text-xs">Kembali</button>
+              <button onclick="ulangiKuis()" class="flex-1 bg-brand-pink text-white font-bold py-2.5 rounded-xl hover:bg-pink-600 transition shadow-md text-xs">Ulangi Kuis</button>
+            </div>
+          </div>
+          <h3 class="text-sm font-bold text-brand-dark mb-3">Pembahasan Jawaban</h3>
+          <div class="space-y-3" id="pembahasanContainer"></div>
+        </div>
+      </section>
+
+      <!-- PROFIL -->
+      <section id="view-profil" class="page-section">
+        <div class="w-full">
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center mb-4">
+            <div class="w-20 h-20 bg-gradient-to-br from-brand-pinkLight to-brand-yellowLight text-brand-pink rounded-full flex items-center justify-center mx-auto text-4xl shadow-inner mb-3 border-4 border-white">👤</div>
+            <h2 class="text-lg font-bold text-brand-dark" id="profilName">Nama Pelajar</h2>
+            <p class="text-[10px] text-brand-gray mb-4" id="profilRole">Pelajar</p>
+            <div class="grid grid-cols-2 gap-3 text-left mb-4">
+              <div class="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                <p class="text-[9px] text-brand-gray font-semibold mb-0.5">Materi Dibaca</p>
+                <p class="text-xl font-bold text-brand-dark" id="statMateri">0 <span class="text-[10px] font-normal text-gray-500">File</span></p>
+              </div>
+              <div class="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                <p class="text-[9px] text-brand-gray font-semibold mb-0.5">Kuis Selesai</p>
+                <p class="text-xl font-bold text-brand-dark" id="statKuis">0 <span class="text-[10px] font-normal text-gray-500">Kuis</span></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <button onclick="navigateTo('pengaturan')" class="w-full flex items-center justify-between px-4 py-3.5 hover:bg-gray-50 transition border-b border-gray-100">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center text-lg">⚙️</div>
+                <span class="text-xs font-bold text-brand-dark">Pengaturan</span>
+              </div>
+              <span class="text-gray-400 text-sm">›</span>
+            </button>
+            <button onclick="navigateTo('pengaduan')" class="w-full flex items-center justify-between px-4 py-3.5 hover:bg-gray-50 transition border-b border-gray-100">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-orange-50 text-orange-600 rounded-lg flex items-center justify-center text-lg">📢</div>
+                <span class="text-xs font-bold text-brand-dark">Pengaduan</span>
+              </div>
+              <span class="text-gray-400 text-sm">›</span>
+            </button>
+            <button onclick="navigateTo('bantuan')" class="w-full flex items-center justify-between px-4 py-3.5 hover:bg-gray-50 transition">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-green-50 text-green-600 rounded-lg flex items-center justify-center text-lg">❓</div>
+                <span class="text-xs font-bold text-brand-dark">Bantuan</span>
+              </div>
+              <span class="text-gray-400 text-sm">›</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PENGATURAN -->
+      <section id="view-pengaturan" class="page-section">
+        <button onclick="navigateTo('profil')" class="flex items-center gap-1 text-xs font-semibold text-brand-gray hover:text-brand-pink mb-3 transition">← Kembali ke Profil</button>
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-1 h-5 bg-blue-500 rounded-full"></div>
+          <h2 class="text-lg font-bold text-brand-dark">Pengaturan</h2>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-4">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div>
+              <p class="text-xs font-bold text-brand-dark">Notifikasi Jadwal</p>
+              <p class="text-[10px] text-brand-gray">Pengingat saat les akan dimulai</p>
+            </div>
+            <input type="checkbox" checked class="w-5 h-5 accent-brand-pink">
+          </div>
+          <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div>
+              <p class="text-xs font-bold text-brand-dark">Mode Gelap</p>
+              <p class="text-[10px] text-brand-gray">Ubah tampilan menjadi gelap</p>
+            </div>
+            <input type="checkbox" class="w-5 h-5 accent-brand-pink">
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-brand-dark">Hapus Data Kuis</p>
+              <p class="text-[10px] text-brand-gray">Menghapus riwayat nilai latihan</p>
+            </div>
+            <button onclick="hapusRiwayatKuis()" class="bg-red-50 text-red-500 text-[10px] font-bold px-3 py-1.5 rounded-lg hover:bg-red-100 transition">Hapus</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PENGADUAN -->
+      <section id="view-pengaduan" class="page-section">
+        <button onclick="navigateTo('profil')" class="flex items-center gap-1 text-xs font-semibold text-brand-gray hover:text-brand-pink mb-3 transition">← Kembali ke Profil</button>
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-1 h-5 bg-orange-500 rounded-full"></div>
+          <h2 class="text-lg font-bold text-brand-dark">Pengaduan</h2>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <p class="text-[10px] text-brand-gray mb-3">Sampaikan keluhan, saran, atau kendala Anda selama belajar.</p>
+          <textarea id="isiPengaduan" rows="4" placeholder="Tulis pengaduan di sini..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-pink focus:ring-2 focus:ring-brand-pinkLight mb-3"></textarea>
+          <button onclick="kirimPengaduan()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl transition text-xs">Kirim Pengaduan</button>
+        </div>
+      </section>
+
+      <!-- BANTUAN -->
+      <section id="view-bantuan" class="page-section">
+        <button onclick="navigateTo('profil')" class="flex items-center gap-1 text-xs font-semibold text-brand-gray hover:text-brand-pink mb-3 transition">← Kembali ke Profil</button>
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-1 h-5 bg-green-500 rounded-full"></div>
+          <h2 class="text-lg font-bold text-brand-dark">Bantuan</h2>
+        </div>
+        <div class="space-y-3">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+            <p class="text-xs font-bold text-brand-dark mb-1">Bagaimana cara membaca materi PDF?</p>
+            <p class="text-[10px] text-brand-gray leading-relaxed">Pilih menu Beranda, klik kelas yang diinginkan, lalu klik tombol "Baca" pada materi yang tersedia.</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+            <p class="text-xs font-bold text-brand-dark mb-1">Bagaimana cara mengerjakan kuis?</p>
+            <p class="text-[10px] text-brand-gray leading-relaxed">Buka menu Latihan, pilih mata pelajaran, lalu klik "Mulai". Jawab semua soal dan lihat hasilnya.</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+            <p class="text-xs font-bold text-brand-dark mb-1">Kemana saya harus melapor jika ada kendala?</p>
+            <p class="text-[10px] text-brand-gray leading-relaxed">Gunakan menu Pengaduan di halaman Profil. Kami akan segera menindaklanjuti.</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+            <p class="text-xs font-bold text-brand-dark mb-1">Kontak Pengajar</p>
+            <p class="text-[10px] text-brand-gray leading-relaxed">📞 0812-3456-7890<br>✉️ admin@lesprivatmandiri.id</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // ================= DATA GLOBAL =================
+    let readHistory = JSON.parse(localStorage.getItem('lesprivat_history')) || {};
+    let quizHistory = JSON.parse(localStorage.getItem('lesprivat_quiz')) || {};
+
+    // ================= DATA JADWAL & FILE PDF =================
+    const JADWAL_LES = [
+      { 
+        id: 'senin-matematika', day: 1, dayName: 'Senin', mapel: 'Matematika', start: '14:00', end: '16:00', color: 'bg-blue-50 text-blue-600', icon: '📐', desc: 'Aljabar, geometri, statistika.',
+        files: [
+          { label: 'Pertemuan 1', url: 'Matematika_1.pdf' },
+          { label: 'Pertemuan 2', url: 'Matematika_02.pdf' },
+          { label: 'Pertemuan 3', url: 'Matematika_03.pdf' },
+          { label: 'Pertemuan 4', url: 'Matematika_04.pdf' },
+          { label: 'Pertemuan 5', url: 'Matematika_05.pdf' }
+        ]
+      },
+      { 
+        id: 'rabu-binggris', day: 3, dayName: 'Rabu', mapel: 'Bahasa Inggris', start: '16:00', end: '17:00', color: 'bg-emerald-50 text-emerald-600', icon: '🇬🇧', desc: 'Grammar, vocabulary, conversation.',
+        files: [
+          { label: 'Pertemuan 1', url: 'Bahasa_Inggris_Informatika_01.pdf' },
+          { label: 'Pertemuan 2', url: 'Bahasa_Inggris_Informatika_02.pdf' },
+          { label: 'Pertemuan 3', url: 'Bahasa_Inggris_Informatika_03.pdf' },
+          { label: 'Pertemuan 4', url: 'Bahasa_Inggris_Informatika_04.pdf' },
+          { label: 'Pertemuan 5', url: 'Bahasa_Inggris_Informatika_05.pdf' }
+        ]
+      },
+      { 
+        id: 'jumat-mandarin', day: 5, dayName: "Jum'at", mapel: 'Bahasa Mandarin', start: '14:00', end: '16:00', color: 'bg-rose-50 text-rose-600', icon: '🇨🇳', desc: 'Pinyin, hanzi, percakapan dasar.',
+        files: [
+          { label: 'Pertemuan 1', url: 'Mandarin1.pdf' },
+          { label: 'Pertemuan 2', url: 'Mandarin2.pdf' },
+          { label: 'Pertemuan 3', url: 'Mandarin3.pdf' },
+          { label: 'Pertemuan 4', url: 'Mandarin4.pdf' },
+          { label: 'Pertemuan 5', url: 'Mandarin5.pdf' }
+        ]
+      }
+    ];
+
+    const AKUN_PELAJAR = { "pelajar": ["Ayu", "Akmal", "Nazila", "Zalfa", "Fakhrurozi"] };
+    let currentUser = null;
+    let activeDetailId = null;
+
+    // ================= PDF.js SETUP =================
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    let pdfDoc = null;
+    let pdfPageNum = 1;
+    let pdfFileName = '';
+
+    // ================= KUIS =================
+    let currentQuiz = { id: "", title: "", questions: [] };
+    let currentQIndex = 0;
+    let userAnswers = []; 
+
+    // ================= ABSENSI (SIMULASI) =================
+    let dataAbsensi = JSON.parse(localStorage.getItem('lesprivat_absensi')) || {
+      hadir: 8,
+      izin: 1,
+      alpha: 0
+    };
+
+    // ================= CLOCK =================
+    let clockInterval = null;
+    const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+    function pad2(n){ return String(n).padStart(2,'0'); }
+
+    function updateClock() {
+      const now = new Date();
+      const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      const dateStr = `${HARI[now.getDay()]}, ${now.getDate()} ${BULAN[now.getMonth()]} ${now.getFullYear()}`;
+
+      const c1 = document.getElementById('liveClock');
+      const c2 = document.getElementById('liveClock2');
+      const d1 = document.getElementById('liveDate');
+      const d2 = document.getElementById('liveDate2');
+      if (c1) c1.textContent = timeStr;
+      if (c2) c2.textContent = timeStr;
+      if (d1) d1.textContent = dateStr;
+      if (d2) d2.textContent = dateStr;
+
+      const status = getTodayStatus(now);
+      const st = document.getElementById('liveStatus');
+      if (st) {
+        st.textContent = status.short;
+        st.className = `text-[9px] font-bold mt-0.5 ${status.color}`;
+      }
+    }
+
+    function toMinutes(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function getTodayStatus(now) {
+      const today = now.getDay();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const jadwalHariIni = JADWAL_LES.find(j => j.day === today);
+      if (!jadwalHariIni) return { short: 'Hari ini tidak ada les', color: 'text-brand-gray', detail: 'Libur!' };
+      const startMin = toMinutes(jadwalHariIni.start);
+      const endMin = toMinutes(jadwalHariIni.end);
+      if (nowMin >= startMin && nowMin < endMin) {
+        return { short: '🔴 Sedang berlangsung', color: 'text-red-500', detail: `Les ${jadwalHariIni.mapel} sedang berlangsung.` };
+      } else if (nowMin < startMin) {
+        const diff = startMin - nowMin;
+        const jam = Math.floor(diff / 60);
+        const mnt = diff % 60;
+        return { short: '⏳ Belum mulai', color: 'text-brand-yellow', detail: jam > 0 ? `${jam} jam ${mnt} menit lagi` : `${mnt} menit lagi` };
+      }
+      return { short: '✅ Sudah selesai', color: 'text-green-500', detail: 'Les hari ini sudah usai.' };
+    }
+
+    // ================= PASSWORD TOGGLE =================
+    function togglePassword() {
+      const passInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('eyeIcon');
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        eyeIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />`;
+      } else {
+        passInput.type = 'password';
+        eyeIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />`;
+      }
+    }
+
+    // ================= NAVIGASI =================
+    function navigateTo(page) {
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`view-${page}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        btn.classList.remove('text-brand-pink');
+        btn.classList.add('text-brand-gray');
+      });
+      const navBtns = document.querySelectorAll('.mobile-nav-btn');
+      if(page === 'dashboard') navBtns[0].classList.add('text-brand-pink');
+      if(page === 'jadwal') navBtns[1].classList.add('text-brand-pink');
+      if(page === 'kuisList' || page === 'kuisKerja') navBtns[2].classList.add('text-brand-pink');
+      if(page === 'profil' || page === 'pengaturan' || page === 'pengaduan' || page === 'bantuan') navBtns[3].classList.add('text-brand-pink');
+      
+      window.scrollTo(0, 0);
+    }
+
+    // ================= LOGIN / LOGOUT =================
+    function doLogin() {
+      const role = document.getElementById('loginRole').value;
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value.trim();
+      const err = document.getElementById('loginErr');
+
+      let isValid = false;
+      let displayName = u;
+
+      if (role === 'owner' && u === 'owner' && p === '123') isValid = true;
+      else if (role === 'pelajar' && u === 'pelajar' && AKUN_PELAJAR["pelajar"].includes(p)) {
+        isValid = true;
+        displayName = p;
+      }
+
+      if (isValid) {
+        currentUser = { username: u, role: role, name: displayName };
+        err.classList.add('hidden');
+        document.getElementById('loginPage').classList.add('hidden');
+        document.getElementById('appPage').classList.remove('hidden');
+        document.getElementById('navUserName').textContent = displayName;
+        document.getElementById('profilName').textContent = displayName;
+        
+        if(role === 'owner') {
+          document.getElementById('navUserRole').textContent = 'Owner / Pengajar';
+          document.getElementById('navUserRole').className = 'text-[9px] text-brand-yellow font-semibold uppercase tracking-wider';
+          document.getElementById('mobileNav').classList.add('hidden');
+        } else {
+          document.getElementById('navUserRole').textContent = 'Pelajar';
+          document.getElementById('navUserRole').className = 'text-[9px] text-brand-pink font-semibold uppercase tracking-wider';
+          document.getElementById('mobileNav').classList.remove('hidden');
+          updateProfilStats();
+        }
+        navigateTo('dashboard');
+        renderDashboard();
+        updateDashboardBaru();
+        startClock();
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function doLogout() {
+      if (!confirm('Yakin ingin logout?')) return;
+      currentUser = null;
+      stopClock();
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('appPage').classList.add('hidden');
+      document.getElementById('loginPage').classList.remove('hidden');
+      document.getElementById('loginErr').classList.add('hidden');
+    }
+
+    function startClock() {
+      updateClock();
+      if (clockInterval) clearInterval(clockInterval);
+      clockInterval = setInterval(updateClock, 1000);
+    }
+    function stopClock() {
+      if (clockInterval) { clearInterval(clockInterval); clockInterval = null; }
+    }
+
+    // ================= UPDATE DASHBOARD =================
+    function updateDashboardBaru() {
+      const sapaan = document.getElementById('sapaanUser');
+      if (sapaan && currentUser) sapaan.textContent = `Halo, ${currentUser.name}!`;
+
+      const totalMapel = JADWAL_LES.length;
+      const mapelEl = document.getElementById('statTotalMapel');
+      if (mapelEl) mapelEl.textContent = totalMapel;
+
+      const totalKuis = Object.keys(quizHistory).length;
+      const latihanEl = document.getElementById('statLatihanSelesai');
+      if (latihanEl) latihanEl.textContent = totalKuis;
+
+      const totalHadir = dataAbsensi.hadir;
+      const totalIzin = dataAbsensi.izin;
+      const totalAlpha = dataAbsensi.alpha;
+      const totalMasuk = totalHadir + totalIzin + totalAlpha;
+      const persen = totalMasuk > 0 ? Math.round((totalHadir / totalMasuk) * 100) : 0;
+
+      const elHadir = document.getElementById('statHadir');
+      const elIzin = document.getElementById('statIzin');
+      const elAlpha = document.getElementById('statAlpha');
+      const elPersen = document.getElementById('persenKehadiran');
+      const elBar = document.getElementById('barKehadiran');
+
+      if (elHadir) elHadir.textContent = totalHadir;
+      if (elIzin) elIzin.textContent = totalIzin;
+      if (elAlpha) elAlpha.textContent = totalAlpha;
+      if (elPersen) elPersen.textContent = persen + '%';
+      if (elBar) elBar.style.width = persen + '%';
+
+      const pengumuman = JSON.parse(localStorage.getItem('lesprivat_pengumuman')) || {
+        judul: "Les Rutin Berjalan Normal",
+        isi: "Jangan lupa bawa buku catatan dan alat tulis. Selamat belajar!"
+      };
+      
+      const elJudul = document.getElementById('judulPengumuman');
+      const elIsi = document.getElementById('isiPengumuman');
+      if (elJudul) elJudul.textContent = pengumuman.judul;
+      if (elIsi) elIsi.textContent = pengumuman.isi;
+    }
+
+    // ================= RENDER DASHBOARD =================
+    function renderDashboard() {
+      renderJadwalCards(JADWAL_LES, 'jadwalGridDashboard');
+      renderJadwalCards(JADWAL_LES, 'jadwalGridFull');
+      renderKuisMenu();
+      renderStatusHariIni();
+    }
+
+    function renderJadwalCards(data, containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      data.forEach(item => {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-xl p-3.5 shadow-sm border border-gray-100 hover:shadow-lg transition duration-300 flex flex-col h-full cursor-pointer group";
+        card.innerHTML = `
+          <div onclick="openDetail('${item.id}')" class="flex-1">
+            <div class="flex items-start justify-between mb-2">
+              <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl ${item.color} shadow-sm">${item.icon}</div>
+              <span class="bg-brand-yellowLight text-brand-dark text-[9px] font-bold px-2 py-0.5 rounded border border-brand-yellow">${item.dayName}</span>
+            </div>
+            <h4 class="text-sm font-bold text-brand-dark mb-0.5 leading-tight group-hover:text-brand-pink transition">${item.mapel}</h4>
+            <p class="text-[10px] text-brand-gray mb-2 flex-1 leading-relaxed">${item.desc}</p>
+            <div class="flex items-center gap-1 text-[10px] font-bold text-brand-pink bg-brand-pinkLight/50 px-2 py-1 rounded-lg w-fit">
+              🕐 ${item.start} - ${item.end}
+            </div>
+          </div>
+          <div class="pt-2 border-t border-gray-100 mt-auto flex justify-between items-center">
+            <span class="text-[10px] font-bold text-brand-pink">Lihat Materi</span>
+            <span class="text-brand-pink text-sm group-hover:translate-x-1 transition">→</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderStatusHariIni() {
+      const el = document.getElementById('statusHariIni');
+      if (!el) return;
+      const now = new Date();
+      const today = now.getDay();
+      const jadwalHariIni = JADWAL_LES.find(j => j.day === today);
+
+      if (!jadwalHariIni) {
+        el.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center text-2xl">🌴</div>
+            <div>
+              <p class="text-xs font-bold text-brand-dark">Hari Libur Les</p>
+              <p class="text-[10px] text-brand-gray mt-0.5">Tidak ada jadwal les hari ini. Selamat beristirahat!</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const startMin = toMinutes(jadwalHariIni.start);
+      const endMin = toMinutes(jadwalHariIni.end);
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      let badge, badgeColor, extra;
+      if (nowMin >= startMin && nowMin < endMin) {
+        badge = '🔴 Sedang Berlangsung'; badgeColor = 'bg-red-50 text-red-500 border-red-200'; extra = 'Semangat belajar!';
+      } else if (nowMin < startMin) {
+        const diff = startMin - nowMin;
+        const jam = Math.floor(diff / 60), mnt = diff % 60;
+        badge = '⏳ Belum Mulai'; badgeColor = 'bg-yellow-50 text-yellow-600 border-yellow-200';
+        extra = jam > 0 ? `Dimulai dalam ${jam} jam ${mnt} menit` : `Dimulai dalam ${mnt} menit`;
+      } else {
+        badge = '✅ Sudah Selesai'; badgeColor = 'bg-green-50 text-green-600 border-green-200'; extra = 'Les hari ini telah usai.';
+      }
+
+      el.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-12 h-12 rounded-xl ${jadwalHariIni.color} flex items-center justify-center text-2xl flex-shrink-0">${jadwalHariIni.icon}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="text-xs font-bold text-brand-dark">${jadwalHariIni.mapel}</p>
+              <span class="text-[9px] font-bold px-2 py-0.5 rounded-full border ${badgeColor}">${badge}</span>
+            </div>
+            <p class="text-[10px] text-brand-gray mt-1">${jadwalHariIni.dayName}, ${jadwalHariIni.start} - ${jadwalHariIni.end} WIB</p>
+            <p class="text-[10px] font-semibold text-brand-pink mt-1">${extra}</p>
+          </div>
+        </div>`;
+    }
+
+    // ================= DETAIL KELAS & PDF =================
+    function openDetail(id) {
+      const materi = JADWAL_LES.find(m => m.id === id);
+      if(!materi) return;
+
+      activeDetailId = id;
+      document.getElementById('detailTitle').textContent = `${materi.mapel} (${materi.dayName})`;
+      document.getElementById('detailDesc').textContent = `${materi.desc} • ${materi.start} - ${materi.end}`;
+      document.getElementById('detailProgress').textContent = "100";
+      document.getElementById('detailProgressBar').style.width = `100%`;
+
+      const fileListContainer = document.getElementById('detailFileList');
+      fileListContainer.innerHTML = '';
+      
+      // LOOPING UNTUK MENAMPILKAN SEMUA FILE PDF
+      materi.files.forEach((fileItem, index) => {
+        const row = document.createElement('div');
+        row.className = "bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between gap-2 mb-2.5";
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <div class="w-9 h-9 bg-brand-pinkLight rounded-lg flex items-center justify-center text-lg flex-shrink-0">📄</div>
+            <div class="min-w-0">
+              <p class="font-bold text-xs text-brand-dark truncate">${fileItem.label}</p>
+              <p class="text-[9px] text-gray-400 truncate">${fileItem.url}</p>
+            </div>
+          </div>
+          <button onclick="openPdfViewer('${fileItem.url}', '${id}-${index}', '${fileItem.label}')" class="bg-brand-pink text-white text-[10px] font-bold px-3 py-1.5 rounded-lg flex-shrink-0">Baca</button>
+        `;
+        fileListContainer.appendChild(row);
+      });
+
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-detail').classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    // ==========================================
+    // PDF VIEWER (PDF.JS)
+    // ==========================================
+    async function openPdfViewer(fileURL, slotId, fileName) {
+      pdfFileName = fileName + ".pdf";
+      pdfPageNum = 1;
+      document.getElementById('pdfFileName').textContent = pdfFileName;
+      document.getElementById('pdfPageInfo').textContent = 'Memuat...';
+      document.getElementById('pdfCanvas').classList.add('hidden');
+      const loading = document.getElementById('pdfLoading');
+      loading.classList.remove('hidden');
+      loading.innerHTML = `
+        <div class="w-10 h-10 border-4 border-brand-pinkLight border-t-brand-pink rounded-full animate-spin mb-3"></div>
+        <p class="text-xs text-brand-gray font-semibold">Memuat PDF...</p>`;
+
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-pdfViewer').classList.add('active');
+      window.scrollTo(0, 0);
+
+      try {
+        const loadingTask = pdfjsLib.getDocument(fileURL);
+        pdfDoc = await Promise.race([
+          loadingTask.promise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout memuat PDF')), 15000))
+        ]);
+        loading.classList.add('hidden');
+        document.getElementById('pdfCanvas').classList.remove('hidden');
+        await renderPdfPage(pdfPageNum);
+      } catch (err) {
+        console.warn('PDF.js gagal:', err.message);
+        loading.classList.add('hidden');
+        document.getElementById('pdfLoading').innerHTML = `
+          <div class="text-center py-12">
+            <p class="text-4xl mb-3">⚠️</p>
+            <p class="text-xs text-brand-gray font-semibold mb-2">Gagal membaca file PDF</p>
+            <p class="text-[10px] text-gray-400">Pastikan file PDF sudah diupload ke GitHub dan namanya sama persis.</p>
+          </div>`;
+      }
+    }
+
+    async function renderPdfPage(num) {
+      if (!pdfDoc) return;
+      const page = await pdfDoc.getPage(num);
+      const canvas = document.getElementById('pdfCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('pdfCanvasContainer');
+      const containerWidth = container.clientWidth - 16;
+      const viewport = page.getViewport({ scale: 1 });
+      const scale = containerWidth / viewport.width;
+      const scaledViewport = page.getViewport({ scale: scale });
+      canvas.width = scaledViewport.width;
+      canvas.height = scaledViewport.height;
+      await page.render({ canvasContext: ctx, viewport: scaledViewport }).promise;
+      document.getElementById('pdfPageInfo').textContent = `Halaman ${num} / ${pdfDoc.numPages}`;
+      document.getElementById('pdfPrevBtn').disabled = (num <= 1);
+      document.getElementById('pdfNextBtn').disabled = (num >= pdfDoc.numPages);
+      container.scrollTop = 0;
+    }
+
+    function pdfPrevPage() { if (pdfPageNum > 1) { pdfPageNum--; renderPdfPage(pdfPageNum); } }
+    function pdfNextPage() { if (pdfDoc && pdfPageNum < pdfDoc.numPages) { pdfPageNum++; renderPdfPage(pdfPageNum); } }
+
+    // ==========================================
+    // KUIS
+    // ==========================================
+    function renderKuisMenu() {
+      const container = document.getElementById('kuisMenuGrid');
+      if (!container) return;
+      container.innerHTML = '';
+      JADWAL_LES.forEach(mapel => {
+        const card = document.createElement('div');
+        card.className = "bg-white p-3.5 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between hover:shadow-md transition";
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center text-lg ${mapel.color}">${mapel.icon}</div>
+            <div class="flex-1 min-w-0">
+              <h4 class="font-bold text-xs text-brand-dark truncate">${mapel.mapel}</h4>
+              <p class="text-[9px] text-brand-gray">${mapel.dayName} • ${mapel.start}-${mapel.end}</p>
+            </div>
+          </div>
+          <div class="flex justify-between items-center border-t border-gray-100 pt-2.5">
+            <span class="text-[10px] font-semibold text-brand-gray">Latihan Soal</span>
+            <button onclick="startQuiz('${mapel.id}', '${mapel.mapel}')" class="bg-brand-pink text-white text-[10px] font-bold px-3.5 py-1.5 rounded-lg hover:bg-pink-600 transition shadow-sm">Mulai</button>
+          </div>`;
+        container.appendChild(card);
+      });
+    }
+
+    const SOAL_MATEMATIKA = [
+      { q: "Berapakah hasil dari 25 + 37 - 12?", options: ["50", "48", "52", "46"], answer: 0, explanation: "25 + 37 = 62, lalu 62 - 12 = 50." },
+      { q: "Nilai x dari persamaan 2x + 5 = 17 adalah...", options: ["5", "6", "7", "8"], answer: 1, explanation: "2x = 17 - 5 = 12, sehingga x = 6." },
+      { q: "Luas persegi panjang dengan panjang 8 cm dan lebar 5 cm adalah...", options: ["13 cm²", "26 cm²", "40 cm²", "45 cm²"], answer: 2, explanation: "Luas = panjang × lebar = 8 × 5 = 40 cm²." },
+      { q: "Mean dari data 4, 6, 8, 10, 12 adalah...", options: ["7", "8", "9", "10"], answer: 1, explanation: "Jumlah = 40, banyak data = 5, mean = 40/5 = 8." },
+      { q: "Median dari data 3, 7, 5, 9, 1 adalah...", options: ["3", "5", "7", "9"], answer: 1, explanation: "Urutkan: 1, 3, 5, 7, 9. Nilai tengah = 5." },
+    ];
+    const SOAL_BINGGRIS = [
+      { q: "What is the correct greeting in the morning?", options: ["Good night", "Good morning", "Good evening", "Good afternoon"], answer: 1, explanation: "Good morning digunakan pada pagi hari." },
+      { q: "Choose the correct verb: She ___ to school every day.", options: ["go", "goes", "going", "gone"], answer: 1, explanation: "Subject 'She' menggunakan verb+s: goes." },
+      { q: "The plural form of 'child' is...", options: ["childs", "childes", "children", "childrens"], answer: 2, explanation: "Plural tidak beraturan dari child adalah children." },
+      { q: "I ___ a student.", options: ["am", "is", "are", "be"], answer: 0, explanation: "Subject 'I' menggunakan to be 'am'." },
+      { q: "What is the antonym of 'hot'?", options: ["warm", "cold", "cool", "boiling"], answer: 1, explanation: "Antonim dari hot adalah cold." },
+    ];
+    const SOAL_MANDARIN = [
+      { q: "Apa arti dari '你好' (nǐ hǎo)?", options: ["Terima kasih", "Halo", "Selamat tinggal", "Maaf"], answer: 1, explanation: "你好 (nǐ hǎo) berarti 'halo'." },
+      { q: "Apa arti dari '谢谢' (xiè xie)?", options: ["Maaf", "Halo", "Terima kasih", "Sampai jumpa"], answer: 2, explanation: "谢谢 (xiè xie) berarti 'terima kasih'." },
+      { q: "Angka 'satu' dalam bahasa Mandarin adalah...", options: ["èr (二)", "sān (三)", "yī (一)", "sì (四)"], answer: 2, explanation: "Satu = 一 (yī)." },
+      { q: "Apa arti dari '老师' (lǎo shī)?", options: ["Murid", "Guru", "Dokter", "Polisi"], answer: 1, explanation: "老师 (lǎo shī) berarti 'guru'." },
+      { q: "Apa arti dari '再见' (zài jiàn)?", options: ["Halo", "Selamat pagi", "Sampai jumpa", "Terima kasih"], answer: 2, explanation: "再见 (zài jiàn) berarti 'sampai jumpa'." },
+    ];
+
+    function generateQuestions(mapelName) {
+      let base;
+      if (mapelName.includes("Matematika")) base = SOAL_MATEMATIKA;
+      else if (mapelName.includes("Inggris")) base = SOAL_BINGGRIS;
+      else if (mapelName.includes("Mandarin")) base = SOAL_MANDARIN;
+      else base = SOAL_MATEMATIKA;
+      let questions = [];
+      for (let i = 0; i < 15; i++) questions.push({ ...base[i % base.length] });
+      return questions;
+    }
+
+    function startQuiz(id, title) {
+      const questions = generateQuestions(title);
+      currentQuiz = { id, title, questions };
+      currentQIndex = 0;
+      userAnswers = new Array(questions.length).fill(null); 
+      document.getElementById('quizTitle').textContent = title;
+      document.getElementById('totalQNum').textContent = questions.length;
+      navigateTo('kuisKerja');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentQuiz.questions[currentQIndex];
+      const totalQ = currentQuiz.questions.length;
+      document.getElementById('currentQNum').textContent = currentQIndex + 1;
+      document.getElementById('quizProgressBar').style.width = `${((currentQIndex + 1) / totalQ) * 100}%`;
+      document.getElementById('questionText').textContent = q.q;
+      const optContainer = document.getElementById('optionsContainer');
+      optContainer.innerHTML = '';
+      const labels = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, index) => {
+        const isSelected = userAnswers[currentQIndex] === index;
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left p-3 rounded-xl border-2 transition duration-200 flex items-center gap-2.5 ${isSelected ? 'border-brand-pink bg-brand-pinkLight/30' : 'border-gray-200 hover:border-brand-yellow bg-white'}`;
+        btn.onclick = () => selectOption(index);
+        btn.innerHTML = `
+          <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold flex-shrink-0 text-xs ${isSelected ? 'bg-brand-pink text-white' : 'bg-gray-100 text-gray-500'}">${labels[index]}</div>
+          <span class="text-xs font-medium text-brand-dark leading-snug">${opt}</span>`;
+        optContainer.appendChild(btn);
+      });
+      document.getElementById('btnPrev').disabled = currentQIndex === 0;
+      const btnNext = document.getElementById('btnNext');
+      if (currentQIndex === totalQ - 1) {
+        btnNext.textContent = 'Selesai & Koreksi';
+        btnNext.className = "bg-green-500 hover:bg-green-600 text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition text-xs flex-1";
+      } else {
+        btnNext.textContent = 'Selanjutnya →';
+        btnNext.className = "bg-brand-pink hover:bg-pink-600 text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition text-xs flex-1";
+      }
+    }
+
+    function selectOption(index) { userAnswers[currentQIndex] = index; renderQuestion(); }
+    function nextQuestion() {
+      if (currentQIndex < currentQuiz.questions.length - 1) { currentQIndex++; renderQuestion(); }
+      else finishQuiz();
+    }
+    function prevQuestion() { if (currentQIndex > 0) { currentQIndex--; renderQuestion(); } }
+
+    function finishQuiz() {
+      const totalQ = currentQuiz.questions.length;
+      const unanswered = userAnswers.filter(a => a === null).length;
+      if (unanswered > 0 && !confirm(`Masih ada ${unanswered} soal yang belum dijawab. Yakin ingin menyelesaikan?`)) return;
+
+      let correct = 0, wrong = 0;
+      currentQuiz.questions.forEach((q, i) => {
+        if (userAnswers[i] === q.answer) correct++; else wrong++;
+      });
+      const score = Math.round((correct / totalQ) * 100);
+
+      document.getElementById('hasilMapel').textContent = currentQuiz.title;
+      document.getElementById('hasilSkor').textContent = score;
+      document.getElementById('hasilBenar').textContent = correct;
+      document.getElementById('hasilSalah').textContent = wrong;
+
+      quizHistory[currentQuiz.id] = { score, date: new Date().toLocaleDateString() };
+      localStorage.setItem('lesprivat_quiz', JSON.stringify(quizHistory));
+      updateProfilStats();
+      updateDashboardBaru();
+
+      const pembahasanContainer = document.getElementById('pembahasanContainer');
+      pembahasanContainer.innerHTML = '';
+      currentQuiz.questions.forEach((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const userAnsText = userAnswers[i] !== null ? q.options[userAnswers[i]] : "Tidak dijawab";
+        const trueAnsText = q.options[q.answer];
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-xl border-l-4 bg-white shadow-sm ${isCorrect ? 'border-green-500' : 'border-red-500'}`;
+        card.innerHTML = `
+          <p class="text-xs font-bold text-brand-dark mb-1.5">${i + 1}. ${q.q}</p>
+          <div class="text-[10px] space-y-0.5 mb-1.5">
+            <p class="${isCorrect ? 'text-green-600' : 'text-red-500'} font-semibold">Jawabanmu: ${userAnsText}</p>
+            ${!isCorrect ? `<p class="text-green-600 font-semibold">Kunci: ${trueAnsText}</p>` : ''}
+          </div>
+          <div class="bg-gray-50 p-2 rounded text-[10px] text-gray-600 leading-relaxed">
+            <b>Pembahasan:</b> ${q.explanation}
+          </div>`;
+        pembahasanContainer.appendChild(card);
+      });
+      navigateTo('hasilKuis');
+    }
+
+    function ulangiKuis() { startQuiz(currentQuiz.id, currentQuiz.title); }
+
+    function updateProfilStats() {
+      const totalRead = Object.keys(readHistory).length;
+      const totalQuiz = Object.keys(quizHistory).length;
+      const sm = document.getElementById('statMateri');
+      const sk = document.getElementById('statKuis');
+      if (sm) sm.innerHTML = `${totalRead} <span class="text-[10px] font-normal text-gray-500">File</span>`;
+      if (sk) sk.innerHTML = `${totalQuiz} <span class="text-[10px] font-normal text-gray-500">Kuis</span>`;
+    }
+
+    // ================= FITUR PENGATURAN, PENGADUAN, BANTUAN =================
+    function hapusRiwayatKuis() {
+      if (!confirm("Yakin ingin menghapus semua riwayat nilai kuis?")) return;
+      quizHistory = {};
+      localStorage.removeItem('lesprivat_quiz');
+      updateProfilStats();
+      updateDashboardBaru();
+      alert("Riwayat kuis berhasil dihapus.");
+    }
+
+    function kirimPengaduan() {
+      const isi = document.getElementById('isiPengaduan').value.trim();
+      if (isi === "") {
+        alert("Tulis pesan pengaduan terlebih dahulu!");
+        return;
+      }
+      let daftarPengaduan = JSON.parse(localStorage.getItem('lesprivat_pengaduan')) || [];
+      daftarPengaduan.push({ user: currentUser.name, pesan: isi, tanggal: new Date().toLocaleString() });
+      localStorage.setItem('lesprivat_pengaduan', JSON.stringify(daftarPengaduan));
+      
+      document.getElementById('isiPengaduan').value = '';
+      alert("Pengaduan berhasil dikirim. Terima kasih!");
+    }
+
+    document.getElementById('password').addEventListener('keypress', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+  </script>
+</body>
+</html>
